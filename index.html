@@ -1,0 +1,2820 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="screen-orientation" content="landscape">
+    <meta name="x5-orientation" content="landscape">
+    <meta name="full-screen" content="yes">
+    <title>护眼训练 - 温暖趣味版</title>
+    <style>
+        /* 全局重置 & 基础样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', '思源黑体', sans-serif;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: #FFF9F2;
+            color: #5D4037;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 100%;
+            width: 100vw;
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(251, 140, 0, 0.05);
+        }
+        
+        /* 通用组件 */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(251, 140, 0, 0.15);
+        }
+        
+        .btn-primary {
+            background: #FF9800;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #F57C00;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(251, 140, 0, 0.2);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #FF9800;
+            color: #FF9800;
+        }
+        
+        .btn-outline:hover {
+            background: rgba(255, 152, 0, 0.05);
+        }
+        
+        .text-muted {
+            color: #8D6E63;
+            font-size: 14px;
+        }
+        
+        .divider {
+            height: 1px;
+            background: #FBE9D7;
+            margin: 16px 0;
+        }
+        
+        /* 启动页 */
+        .splash {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            padding: 24px;
+            text-align: center;
+            background: linear-gradient(135deg, #FFF9F2 0%, #FFECB3 100%);
+        }
+        
+        .splash-logo {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 24px;
+            animation: bounce 2s infinite ease-in-out;
+            background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .splash-title {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #E65100;
+        }
+        
+        .splash-desc {
+            color: #8D6E63;
+            margin-bottom: 40px;
+            line-height: 1.5;
+        }
+        
+        /* 主界面 */
+        .main {
+            display: none;
+            padding: 24px;
+            padding-bottom: 80px;
+        }
+        
+        .header {
+            margin-bottom: 32px;
+        }
+        
+        .header-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #E65100;
+        }
+        
+        .header-subtitle {
+            color: #8D6E63;
+        }
+        
+        /* 打卡卡片 */
+        .checkin-card {
+            background: #FFF3E0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+            border: 1px solid #FFE0B2;
+        }
+        
+        .checkin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .checkin-title {
+            font-weight: 500;
+            color: #5D4037;
+        }
+        
+        .checkin-streak {
+            color: #FF9800;
+            font-weight: 500;
+            font-size: 18px;
+        }
+        
+        .checkin-progress {
+            height: 8px;
+            background: #FFE0B2;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .checkin-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #FF9800 0%, #F57C00 100%);
+            width: 33%;
+            border-radius: 4px;
+            transition: width 0.8s ease;
+        }
+        
+        .checkin-text {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #8D6E63;
+            text-align: right;
+        }
+        
+        /* 训练列表 */
+        .trainings-title {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 16px;
+            color: #5D4037;
+        }
+        
+        .training-item {
+            background: #FFF3E0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #FFE0B2;
+        }
+        
+        .training-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(251, 140, 0, 0.1);
+            border-color: #FF9800;
+        }
+        
+        .training-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .training-name {
+            font-weight: 500;
+            color: #5D4037;
+        }
+        
+        .training-time {
+            font-size: 12px;
+            color: #8D6E63;
+            background: rgba(255, 152, 0, 0.1);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        
+        .training-desc {
+            font-size: 14px;
+            color: #8D6E63;
+            line-height: 1.4;
+        }
+        
+        /* 训练界面 */
+        .training-screen {
+            display: none;
+            flex-direction: column;
+            height: 100vh;
+            padding: 24px;
+            background: #FFF9F2;
+        }
+        
+        .training-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        
+        .training-back {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(251, 140, 0, 0.1);
+            color: #FF9800;
+        }
+        
+        .training-back:hover {
+            background: #FFF3E0;
+        }
+        
+        .training-screen-title {
+            font-size: 20px;
+            font-weight: 500;
+            color: #E65100;
+        }
+        
+        .training-timer {
+            font-size: 14px;
+            color: #8D6E63;
+            background: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(251, 140, 0, 0.1);
+        }
+        
+        .training-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .training-instruction {
+            text-align: center;
+            margin-bottom: 32px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(251, 140, 0, 0.1);
+            max-width: 350px;
+        }
+        
+        .instruction-title {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #E65100;
+        }
+        
+        .instruction-desc {
+            color: #8D6E63;
+            max-width: 300px;
+            line-height: 1.5;
+        }
+        
+        .training-target {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            position: absolute;
+            box-shadow: 0 6px 16px rgba(251, 140, 0, 0.3);
+        }
+        
+        .training-target::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            animation: pulse 2s infinite ease-out;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+        
+        .training-control {
+            margin-top: 32px;
+            z-index: 10;
+        }
+        
+        /* 完成界面 */
+        .complete {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            padding: 24px;
+            text-align: center;
+            background: linear-gradient(135deg, #FFF9F2 0%, #FFECB3 100%);
+        }
+        
+        .complete-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 24px rgba(251, 140, 0, 0.3);
+            animation: pop 0.8s ease-out;
+        }
+        
+        @keyframes pop {
+            0% { transform: scale(0); }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .complete-title {
+            font-size: 24px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #E65100;
+            animation: fadeUp 1s ease-out;
+        }
+        
+        .complete-desc {
+            color: #8D6E63;
+            margin-bottom: 32px;
+            line-height: 1.5;
+            animation: fadeUp 1s ease-out 0.2s both;
+        }
+        
+        @keyframes fadeUp {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 底部导航 */
+        .nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: white;
+            border-top: 1px solid #FFE0B2;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            box-shadow: 0 -2px 10px rgba(251, 140, 0, 0.05);
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 12px;
+            color: #8D6E63;
+            transition: all 0.3s ease;
+            padding: 4px 0;
+        }
+        
+        .nav-item.active {
+            color: #FF9800;
+            transform: translateY(-2px);
+        }
+        
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-item.active .nav-icon {
+            transform: scale(1.1);
+        }
+        
+        /* 横屏适配 */
+        @media screen and (orientation: landscape) {
+            .container {
+                display: flex;
+                flex-direction: row;
+            }
+            
+            .splash, .main, .training-screen, .complete {
+                width: 100vw;
+                height: 100vh;
+            }
+            
+            .splash-logo {
+                width: 60px;
+                height: 60px;
+                font-size: 30px;
+            }
+            
+            .splash-title {
+                font-size: 24px;
+            }
+            
+            .splash-desc {
+                font-size: 14px;
+                margin-bottom: 24px;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+            
+            .header-title {
+                font-size: 20px;
+            }
+            
+            .header-subtitle {
+                font-size: 12px;
+            }
+            
+            .checkin-card {
+                padding: 12px;
+                margin-bottom: 12px;
+            }
+            
+            .trainings-title {
+                font-size: 14px;
+                margin-bottom: 8px;
+            }
+            
+            .training-item {
+                padding: 10px;
+                margin-bottom: 8px;
+            }
+            
+            .training-name {
+                font-size: 14px;
+            }
+            
+            .training-desc {
+                font-size: 12px;
+            }
+            
+            .training-time {
+                font-size: 10px;
+            }
+            
+            .nav {
+                padding: 6px 0;
+            }
+            
+            .nav-item {
+                font-size: 10px;
+            }
+            
+            .nav-icon {
+                font-size: 16px;
+            }
+            
+            .training-instruction {
+                padding: 12px;
+                margin-bottom: 16px;
+            }
+            
+            .instruction-title {
+                font-size: 14px;
+            }
+            
+            .instruction-desc {
+                font-size: 12px;
+            }
+            
+            .training-target {
+                width: 40px;
+                height: 40px;
+                font-size: 14px;
+            }
+            
+            .complete-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+                margin-bottom: 16px;
+            }
+            
+            .complete-title {
+                font-size: 20px;
+            }
+            
+            .complete-desc {
+                font-size: 14px;
+                margin-bottom: 20px;
+            }
+        }
+        
+        /* 小屏幕横屏适配 */
+        @media screen and (max-height: 500px) and (orientation: landscape) {
+            .splash {
+                padding: 16px;
+            }
+            
+            .splash-logo {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+                margin-bottom: 12px;
+            }
+            
+            .splash-title {
+                font-size: 18px;
+                margin-bottom: 4px;
+            }
+            
+            .splash-desc {
+                font-size: 12px;
+                margin-bottom: 16px;
+                line-height: 1.3;
+            }
+            
+            .btn {
+                padding: 8px 16px;
+                font-size: 12px;
+            }
+            
+            .main {
+                padding: 12px;
+                padding-bottom: 50px;
+            }
+            
+            .header {
+                margin-bottom: 12px;
+            }
+            
+            .header-title {
+                font-size: 16px;
+            }
+            
+            .checkin-card {
+                padding: 8px;
+                margin-bottom: 8px;
+            }
+            
+            .checkin-title {
+                font-size: 12px;
+            }
+            
+            .checkin-streak {
+                font-size: 14px;
+            }
+            
+            .trainings-title {
+                font-size: 12px;
+                margin-bottom: 6px;
+            }
+            
+            .training-item {
+                padding: 8px;
+                margin-bottom: 6px;
+            }
+            
+            .training-name {
+                font-size: 12px;
+            }
+            
+            .training-desc {
+                font-size: 10px;
+            }
+            
+            .nav {
+                padding: 4px 0;
+            }
+            
+            .nav-item {
+                font-size: 8px;
+            }
+            
+            .nav-icon {
+                font-size: 14px;
+                margin-bottom: 2px;
+            }
+            
+            .training-screen {
+                padding: 12px;
+            }
+            
+            .training-back {
+                width: 30px;
+                height: 30px;
+            }
+            
+            .training-screen-title {
+                font-size: 14px;
+            }
+            
+            .training-timer {
+                font-size: 10px;
+                padding: 2px 8px;
+            }
+            
+            .training-content {
+                flex: 1;
+            }
+            
+            .training-instruction {
+                padding: 8px;
+                margin-bottom: 8px;
+            }
+            
+            .instruction-title {
+                font-size: 12px;
+                margin-bottom: 4px;
+            }
+            
+            .instruction-desc {
+                font-size: 10px;
+            }
+            
+            .training-target {
+                width: 30px;
+                height: 30px;
+                font-size: 12px;
+            }
+            
+            .complete {
+                padding: 12px;
+            }
+            
+            .complete-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+                margin-bottom: 12px;
+            }
+            
+            .complete-title {
+                font-size: 16px;
+                margin-bottom: 4px;
+            }
+            
+            .complete-desc {
+                font-size: 12px;
+                margin-bottom: 16px;
+            }
+        }
+    </style>
+    <!-- 图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 启动页 -->
+        <div class="splash" id="splash">
+            <div class="splash-logo">👁️</div>
+            <h1 class="splash-title">护眼训练</h1>
+            <p class="splash-desc">科学放松眼部肌肉，缓解视疲劳<br>轻松有趣的护眼小助手</p>
+            <button class="btn btn-primary" id="startBtn">开始使用</button>
+        </div>
+
+        <!-- 主界面 -->
+        <div class="main" id="main">
+            
+            <!-- 训练列表 -->
+            <h2 class="trainings-title">趣味训练项目</h2>
+            
+            <div class="training-item" data-type="zoom">
+                <div class="training-header">
+                    <span class="training-name">远近缩放训练</span>
+                    <span class="training-time">50 秒</span>
+                </div>
+                <p class="training-desc">小球从远到近变大，再从近到远变小，在屏幕中随机出现</p>
+            </div>
+            
+            <div class="training-item" data-type="tracking">
+                <div class="training-header">
+                    <span class="training-name">眼球追踪训练</span>
+                    <span class="training-time">50 秒</span>
+                </div>
+                <p class="training-desc">放松眼肌，改善眼球运动灵活性</p>
+            </div>
+            
+            <div class="training-item" data-type="corner">
+                <div class="training-header">
+                    <span class="training-name">四角追踪训练</span>
+                    <span class="training-time">50 秒</span>
+                </div>
+                <p class="training-desc">眼睛跟随小球在屏幕四角移动，锻炼眼肌协调性</p>
+            </div>
+            
+            <div class="training-item" data-type="circle">
+                <div class="training-header">
+                    <span class="training-name">圆形追踪训练</span>
+                    <span class="training-time">50 秒</span>
+                </div>
+                <p class="training-desc">眼睛跟随小球做圆周运动，顺时针10圈，逆时针10圈</p>
+            </div>
+            
+            <div class="training-item" data-type="figure8">
+                <div class="training-header">
+                    <span class="training-name">8字追踪训练</span>
+                    <span class="training-time">50 秒</span>
+                </div>
+                <p class="training-desc">眼睛跟随小球以数字8的轨迹运行，速度由慢到快</p>
+            </div>
+            
+            <div class="training-item" data-type="rest">
+                <div class="training-header">
+                    <span class="training-name">眼部休息</span>
+                    <span class="training-time">50 秒</span>
+                </div>
+                <p class="training-desc">让眼睛得到充分休息，缓解视疲劳</p>
+            </div>
+            
+            <!-- 底部导航 -->
+            <div class="nav">
+                <div class="nav-item active">
+                    <i class="fas fa-home nav-icon"></i>
+                    <span>首页</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-calendar nav-icon"></i>
+                    <span>打卡</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-chart-line nav-icon"></i>
+                    <span>统计</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 打卡界面 -->
+        <div class="checkin-screen" id="checkinScreen" style="display: none; padding: 24px; min-height: 100vh; background: #FFF9F2;">
+            <div style="display: flex; align-items: center; margin-bottom: 24px;">
+                <div class="training-back" id="checkinBack" style="width: 40px; height: 40px; border-radius: 8px; background: white; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 8px rgba(251, 140, 0, 0.1); color: #FF9800; margin-right: 16px;">
+                    <i class="fas fa-arrow-left"></i>
+                </div>
+                <h2 style="font-size: 20px; font-weight: 500; color: #E65100;">打卡日历</h2>
+            </div>
+            
+            <!-- 日历 -->
+            <div style="background: white; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(251, 140, 0, 0.1);">
+                <!-- 月份切换 -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <div id="prevMonth" style="cursor: pointer; color: #8D6E63; padding: 12px; font-size: 18px;"><i class="fas fa-chevron-left"></i></div>
+                    <div id="currentMonthLabel" style="font-size: 20px; font-weight: 500; color: #5D4037;">2026年2月</div>
+                    <div id="nextMonth" style="cursor: pointer; color: #8D6E63; padding: 12px; font-size: 18px;"><i class="fas fa-chevron-right"></i></div>
+                </div>
+                
+                <!-- 星期标题 -->
+                <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; margin-bottom: 16px; text-align: center;">
+                    <div style="font-size: 14px; color: #8D6E63; font-weight: 500; padding: 8px;">日</div>
+                    <div style="font-size: 14px; color: #8D6E63; font-weight: 500; padding: 8px;">一</div>
+                    <div style="font-size: 14px; color: #8D6E63; font-weight: 500; padding: 8px;">二</div>
+                    <div style="font-size: 14px; color: #8D6E63; font-weight: 500; padding: 8px;">三</div>
+                    <div style="font-size: 14px; color: #8D6E63; font-weight: 500; padding: 8px;">四</div>
+                    <div style="font-size: 14px; color: #8D6E63; font-weight: 500; padding: 8px;">五</div>
+                    <div style="font-size: 14px; color: #8D6E63; font-weight: 500; padding: 8px;">六</div>
+                </div>
+                
+                <!-- 日期网格 -->
+                <div id="calendarGrid" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; text-align: center;">
+                    <!-- 日期将由JavaScript动态生成 -->
+                </div>
+                
+                <!-- 图例 -->
+                <div style="display: flex; justify-content: center; gap: 32px; margin-top: 24px; padding-top: 20px; border-top: 1px solid #F5F5F5;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="width: 20px; height: 20px; border-radius: 4px; background: #FFF3E0; border: 2px solid #FF9800;"></div>
+                        <span style="font-size: 14px; color: #8D6E63;">今天</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="width: 20px; height: 20px; border-radius: 4px; background: white; border: 2px solid #E0E0E0;"></div>
+                        <span style="font-size: 14px; color: #8D6E63;">其他日期</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="width: 20px; height: 20px; border-radius: 4px; background: linear-gradient(45deg, #FF9800, #F57C00); border: 2px solid #FF9800;"></div>
+                        <span style="font-size: 14px; color: #8D6E63;">有照片</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 训练界面 -->
+        <div class="training-screen" id="trainingScreen">
+            <div class="training-header">
+                <div class="training-back" id="trainingBack">
+                    <i class="fas fa-arrow-left"></i>
+                </div>
+                <span class="training-screen-title" id="trainingTitle">远近调节训练</span>
+                <span class="training-timer" id="trainingTimer">05:00</span>
+            </div>
+            
+            <div class="training-content" id="trainingContent">
+                <div class="training-instruction" id="trainingInstruction">
+                    <h3 class="instruction-title" id="instructionTitle">准备开始</h3>
+                    <p class="instruction-desc" id="instructionDesc">跟随屏幕上的目标，交替注视近处和远处，放松眼部调节肌</p>
+                </div>
+                <button class="btn btn-primary training-control" id="startTraining">开始</button>
+            </div>
+        </div>
+
+        <!-- 完成界面 -->
+        <div class="complete" id="complete">
+            <div class="complete-icon">
+                <i class="fas fa-check"></i>
+            </div>
+            <h2 class="complete-title">训练完成</h2>
+            <p class="complete-desc">已完成今日第1项训练，继续保持良好习惯</p>
+            <button class="btn btn-primary" id="backToMain">返回首页</button>
+        </div>
+    </div>
+
+    <script>
+        // DOM元素
+        const splash = document.getElementById('splash');
+        const startBtn = document.getElementById('startBtn');
+        const main = document.getElementById('main');
+        const checkinProgress = document.getElementById('checkinProgress');
+        const trainingItems = document.querySelectorAll('.training-item');
+        const trainingScreen = document.getElementById('trainingScreen');
+        const trainingBack = document.getElementById('trainingBack');
+        const trainingTitle = document.getElementById('trainingTitle');
+        const trainingTimer = document.getElementById('trainingTimer');
+        const trainingContent = document.getElementById('trainingContent');
+        const trainingInstruction = document.getElementById('trainingInstruction');
+        const instructionTitle = document.getElementById('instructionTitle');
+        const instructionDesc = document.getElementById('instructionDesc');
+        const startTraining = document.getElementById('startTraining');
+        const complete = document.getElementById('complete');
+        const backToMain = document.getElementById('backToMain');
+        const checkinScreen = document.getElementById('checkinScreen');
+        const checkinBack = document.getElementById('checkinBack');
+        const navItems = document.querySelectorAll('.nav-item');
+        
+        // 训练配置
+        const trainingConfig = {
+            zoom: {
+                title: '远近缩放训练',
+                time: 50, // 50秒
+                instruction: '小球从远到近变大，再从近到远变小，在屏幕中随机出现',
+                play: playZoomTraining
+            },
+            tracking: {
+                title: '眼球追踪训练',
+                time: 50, // 50秒
+                instruction: '眼睛跟随移动的目标，缓慢转动眼球，放松眼肌',
+                play: playTrackingTraining
+            },
+            corner: {
+                title: '四角追踪训练',
+                time: 50, // 50秒
+                instruction: '眼睛跟随小球在屏幕四个角落移动，锻炼眼肌协调性',
+                play: playCornerTraining
+            },
+            circle: {
+                title: '圆形追踪训练',
+                time: 50, // 50秒
+                instruction: '眼睛跟随小球做圆周运动，顺时针10圈，逆时针10圈',
+                play: playCircleTraining
+            },
+            figure8: {
+                title: '8字追踪训练',
+                time: 50, // 50秒
+                instruction: '眼睛跟随小球以数字8的轨迹运行，速度由慢到快',
+                play: playFigure8Training
+            },
+            rest: {
+                title: '眼部休息',
+                time: 50, // 50秒
+                instruction: '让眼睛得到充分休息，缓解视疲劳',
+                play: playRestTraining
+            }
+        };
+        
+        // 全局状态
+        let currentTraining = null;
+        let timerInterval = null;
+        let remainingTime = 0;
+        let restTrainingCleanup = null;
+        
+        // 音效系统 - 使用Web Audio API
+        let audioContext = null;
+        
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+        
+        function playClickSound() {
+            if (!audioContext) return;
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.1);
+        }
+        
+        function playStartSound() {
+            if (!audioContext) return;
+            const notes = [523.25, 659.25, 783.99];
+            notes.forEach((freq, i) => {
+                setTimeout(() => {
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.frequency.value = freq;
+                    oscillator.type = 'sine';
+                    
+                    gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                    
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.2);
+                }, i * 100);
+            });
+        }
+        
+        function playCompleteSound() {
+            if (!audioContext) return;
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((freq, i) => {
+                setTimeout(() => {
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.frequency.value = freq;
+                    oscillator.type = 'sine';
+                    
+                    gainNode.gain.setValueAtTime(0.12, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                    
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                }, i * 80);
+            });
+        }
+        
+        function playTickSound() {
+            if (!audioContext) return;
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 1200;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.05, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.05);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.05);
+        }
+        
+        // 小球移动音效 - 轻柔的移动声
+        function playMoveSound() {
+            if (!audioContext) return;
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 400;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.03, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.08);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.08);
+        }
+        
+        // 小球闪烁音效 - 闪烁时的提示音
+        function playFlashSound() {
+            if (!audioContext) return;
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 600;
+            oscillator.type = 'triangle';
+            
+            gainNode.gain.setValueAtTime(0.08, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.15);
+        }
+        
+        // 小球跳跃音效 - 小球跳跃时的音效
+        function playJumpSound() {
+            if (!audioContext) return;
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(300, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(600, audioContext.currentTime + 0.1);
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.06, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.1);
+        }
+        
+        // 小球出现音效 - 小球出现时的音效
+        function playAppearSound() {
+            if (!audioContext) return;
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(400, audioContext.currentTime + 0.1);
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.05, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.1);
+        }
+        
+        // 坠落音效 - 柔和的嗖嗖声（频率缓慢下降）
+        function playFallSound() {
+            if (!audioContext) return;
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(350, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(150, audioContext.currentTime + 0.5);
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.06, audioContext.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.08, audioContext.currentTime + 0.1);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+        
+        // 上升音效 - 柔和的呜呜声（频率缓慢上升）
+        function playRiseSound() {
+            if (!audioContext) return;
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(150, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(350, audioContext.currentTime + 0.5);
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.06, audioContext.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.08, audioContext.currentTime + 0.1);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+        
+        // 小球消失音效 - 小球消失时的音效
+        function playDisappearSound() {
+            if (!audioContext) return;
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(200, audioContext.currentTime + 0.1);
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.05, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.1);
+        }
+        
+        // 初始化
+        startBtn.addEventListener('click', () => {
+            initAudio();
+            playClickSound();
+            splash.style.display = 'none';
+            main.style.display = 'block';
+        });
+        
+        // 训练项点击
+        trainingItems.forEach(item => {
+            item.addEventListener('click', () => {
+                playClickSound();
+                const type = item.dataset.type;
+                currentTraining = type; // 保存训练类型字符串
+                const trainingConfigItem = trainingConfig[type];
+                
+                // 更新训练界面
+                trainingTitle.textContent = trainingConfigItem.title;
+                remainingTime = trainingConfigItem.time;
+                trainingTimer.textContent = formatTime(remainingTime);
+                instructionTitle.textContent = '准备开始';
+                instructionDesc.textContent = trainingConfigItem.instruction;
+                
+                // 显示训练界面
+                main.style.display = 'none';
+                trainingScreen.style.display = 'flex';
+            });
+        });
+        
+        // 返回按钮
+        trainingBack.addEventListener('click', () => {
+            playClickSound();
+            stopTraining();
+            trainingScreen.style.display = 'none';
+            main.style.display = 'block';
+        });
+        
+        // 开始训练
+        startTraining.addEventListener('click', () => {
+            // 隐藏说明
+            trainingInstruction.style.display = 'none';
+            // 隐藏开始按钮
+            startTraining.style.display = 'none';
+            
+            // 播放开始音效
+            playStartSound();
+            
+            // 启动计时器
+            startTimer();
+            
+            // 启动对应训练
+            if (currentTraining && trainingConfig[currentTraining]) {
+                trainingConfig[currentTraining].play();
+            }
+        });
+        
+        // 返回首页
+        backToMain.addEventListener('click', () => {
+            playClickSound();
+            complete.style.display = 'none';
+            main.style.display = 'block';
+        });
+        
+        // 底部导航切换
+        navItems.forEach((item, index) => {
+            item.addEventListener('click', () => {
+                playClickSound();
+                
+                // 更新导航状态
+                navItems.forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+                
+                // 切换页面
+                if (index === 0) {
+                    // 首页
+                    main.style.display = 'block';
+                    checkinScreen.style.display = 'none';
+                } else if (index === 1) {
+                    // 打卡页
+                    main.style.display = 'none';
+                    checkinScreen.style.display = 'block';
+                    renderCalendar(); // 初始化日历
+                } else if (index === 2) {
+                    // 统计页（暂时显示首页）
+                    main.style.display = 'block';
+                    checkinScreen.style.display = 'none';
+                }
+            });
+        });
+        
+        // 打卡页返回按钮
+        checkinBack.addEventListener('click', () => {
+            playClickSound();
+            checkinScreen.style.display = 'none';
+            main.style.display = 'block';
+            navItems.forEach(nav => nav.classList.remove('active'));
+            navItems[0].classList.add('active');
+        });
+        
+        // 日历功能
+        let currentCalendarDate = new Date(2026, 1, 1); // 2026年2月
+        const monthNames = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
+        
+        // 模拟打卡数据 (格式: "年-月-日")
+        const checkinData = {
+            '2026-1-15': true, '2026-1-20': true, '2026-1-25': true, '2026-1-28': true,
+            '2026-2-1': true, '2026-2-2': true, '2026-2-3': true, '2026-2-6': true, '2026-2-7': true,
+            '2026-3-5': true, '2026-3-10': true, '2026-3-15': true,
+        };
+        
+        // 照片记录数据 (格式: "年-月-日": "图片URL")
+        const photoRecords = {};
+        
+        // 训练完成记录 - 用于解锁照片上传权限
+        const trainingCompletion = {
+            'zoom': false,      // 远近缩放训练
+            'tracking': false,  // 眼球追踪训练
+            'corner': false,    // 四角追踪训练
+            'circle': false,    // 圆形追踪训练
+            'figure8': false,   // 8字追踪训练
+            'rest': false       // 眼部休息
+        };
+        
+        // 检查是否解锁照片上传功能
+        function isPhotoUploadUnlocked() {
+            const completedCount = Object.values(trainingCompletion).filter(v => v).length;
+            return completedCount >= 6;
+        }
+        
+        // 标记训练完成
+        function markTrainingComplete(trainingType) {
+            trainingCompletion[trainingType] = true;
+            // 保存到本地存储
+            localStorage.setItem('trainingCompletion', JSON.stringify(trainingCompletion));
+        }
+        
+        // 从本地存储加载训练完成记录
+        function loadTrainingCompletion() {
+            const saved = localStorage.getItem('trainingCompletion');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                Object.assign(trainingCompletion, parsed);
+            }
+        }
+        
+        // 初始化加载
+        loadTrainingCompletion();
+        
+        function renderCalendar() {
+            const year = currentCalendarDate.getFullYear();
+            const month = currentCalendarDate.getMonth();
+            const today = new Date();
+            
+            // 更新月份标签
+            document.getElementById('currentMonthLabel').textContent = `${year}年${monthNames[month]}`;
+            
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+            
+            // 获取该月第一天和最后一天
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startDayOfWeek = firstDay.getDay(); // 0=周日
+            
+            // 添加上月空白
+            for (let i = 0; i < startDayOfWeek; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.style.aspectRatio = '1';
+                grid.appendChild(emptyCell);
+            }
+            
+            // 添加日期
+            for (let day = 1; day <= daysInMonth; day++) {
+                const cell = document.createElement('div');
+                cell.style.aspectRatio = '1';
+                cell.style.display = 'flex';
+                cell.style.alignItems = 'center';
+                cell.style.justifyContent = 'center';
+                cell.style.borderRadius = '12px';
+                cell.style.fontSize = '16px';
+                cell.style.fontWeight = '500';
+                cell.style.cursor = 'pointer';
+                cell.style.position = 'relative';
+                cell.style.transition = 'transform 0.2s, box-shadow 0.2s';
+                cell.textContent = day;
+                
+                const dateKey = `${year}-${month + 1}-${day}`;
+                const isToday = year === today.getFullYear() && month === today.getMonth() && day === today.getDate();
+                const hasPhoto = photoRecords[dateKey];
+                
+                if (isToday) {
+                    // 今天
+                    cell.style.background = '#FFF3E0';
+                    cell.style.color = '#FF9800';
+                    cell.style.border = '2px solid #FF9800';
+                } else {
+                    // 其他日期
+                    cell.style.background = 'white';
+                    cell.style.color = '#5D4037';
+                }
+                
+                // 如果有照片，显示照片作为背景
+                if (hasPhoto) {
+                    cell.style.background = `url(${photoRecords[dateKey]}) center/cover no-repeat`;
+                    cell.style.color = 'transparent'; // 隐藏日期数字
+                    cell.style.border = '2px solid #FF9800';
+                    
+                    // 添加日期标签在左上角
+                    const dateLabel = document.createElement('div');
+                    dateLabel.textContent = day;
+                    dateLabel.style.position = 'absolute';
+                    dateLabel.style.top = '2px';
+                    dateLabel.style.left = '2px';
+                    dateLabel.style.width = '20px';
+                    dateLabel.style.height = '20px';
+                    dateLabel.style.borderRadius = '50%';
+                    dateLabel.style.background = 'rgba(255, 152, 0, 0.9)';
+                    dateLabel.style.color = 'white';
+                    dateLabel.style.fontSize = '11px';
+                    dateLabel.style.fontWeight = '600';
+                    dateLabel.style.display = 'flex';
+                    dateLabel.style.alignItems = 'center';
+                    dateLabel.style.justifyContent = 'center';
+                    cell.appendChild(dateLabel);
+                }
+                
+                // 点击事件
+                cell.addEventListener('click', () => {
+                    playClickSound();
+                    openDayDetail(year, month, day, dateKey);
+                });
+                
+                // 悬停效果 - 有照片的日期显示放大预览
+                let previewTimeout = null;
+                let isHovering = false;
+                
+                cell.addEventListener('mouseenter', () => {
+                    isHovering = true;
+                    if (hasPhoto) {
+                        // 清除之前的移除定时器
+                        if (previewTimeout) {
+                            clearTimeout(previewTimeout);
+                            previewTimeout = null;
+                        }
+                        
+                        // 如果预览图已存在，先移除
+                        const existingPreview = document.getElementById('photoPreview');
+                        if (existingPreview) {
+                            existingPreview.remove();
+                        }
+                        
+                        // 创建放大预览图
+                        const preview = document.createElement('div');
+                        preview.id = 'photoPreview';
+                        preview.style.position = 'fixed';
+                        preview.style.zIndex = '999';
+                        preview.style.width = '200px';
+                        preview.style.height = '200px';
+                        preview.style.borderRadius = '16px';
+                        preview.style.background = `url(${photoRecords[dateKey]}) center/cover no-repeat`;
+                        preview.style.boxShadow = '0 8px 32px rgba(0, 0, 0, 0.3)';
+                        preview.style.border = '4px solid white';
+                        preview.style.pointerEvents = 'none';
+                        preview.style.transition = 'all 0.2s ease-out';
+                        preview.style.opacity = '0';
+                        preview.style.transform = 'scale(0.5)';
+                        
+                        document.body.appendChild(preview);
+                        
+                        // 定位预览图在单元格上方
+                        const rect = cell.getBoundingClientRect();
+                        preview.style.left = `${rect.left + rect.width / 2 - 100}px`;
+                        preview.style.top = `${rect.top - 210}px`;
+                        
+                        // 动画显示
+                        requestAnimationFrame(() => {
+                            preview.style.opacity = '1';
+                            preview.style.transform = 'scale(1)';
+                        });
+                        
+                        // 添加日期标签
+                        const previewLabel = document.createElement('div');
+                        previewLabel.textContent = `${month + 1}月${day}日`;
+                        previewLabel.style.position = 'absolute';
+                        previewLabel.style.bottom = '-30px';
+                        previewLabel.style.left = '50%';
+                        previewLabel.style.transform = 'translateX(-50%)';
+                        previewLabel.style.background = 'rgba(0, 0, 0, 0.7)';
+                        previewLabel.style.color = 'white';
+                        previewLabel.style.padding = '4px 12px';
+                        previewLabel.style.borderRadius = '12px';
+                        previewLabel.style.fontSize = '12px';
+                        previewLabel.style.whiteSpace = 'nowrap';
+                        preview.appendChild(previewLabel);
+                    } else {
+                        cell.style.transform = 'scale(1.05)';
+                        cell.style.boxShadow = '0 4px 12px rgba(251, 140, 0, 0.3)';
+                    }
+                });
+                
+                cell.addEventListener('mouseleave', () => {
+                    isHovering = false;
+                    if (hasPhoto) {
+                        const preview = document.getElementById('photoPreview');
+                        if (preview) {
+                            // 立即开始缩小动画
+                            preview.style.transition = 'all 0.15s ease-in';
+                            preview.style.opacity = '0';
+                            preview.style.transform = 'scale(0.5)';
+                            
+                            // 延迟后移除
+                            previewTimeout = setTimeout(() => {
+                                if (!isHovering) {
+                                    preview.remove();
+                                }
+                            }, 150);
+                        }
+                    } else {
+                        cell.style.transform = 'scale(1)';
+                        cell.style.boxShadow = 'none';
+                    }
+                });
+                
+                grid.appendChild(cell);
+            }
+        }
+        
+        // 打开日期详情弹窗
+        function openDayDetail(year, month, day, dateKey) {
+            const dateStr = `${year}年${month + 1}月${day}日`;
+            const hasPhoto = photoRecords[dateKey];
+            
+            // 检查是否是今天
+            const today = new Date();
+            const isToday = year === today.getFullYear() && month === today.getMonth() && day === today.getDate();
+            
+            // 智能解锁：只有今天且完成6个训练才能上传照片
+            const isGlobalUnlocked = isPhotoUploadUnlocked();
+            const isUnlocked = isGlobalUnlocked && isToday;
+            const completedCount = Object.values(trainingCompletion).filter(v => v).length;
+            
+            // 创建弹窗
+            const modal = document.createElement('div');
+            modal.id = 'dayDetailModal';
+            modal.style.position = 'fixed';
+            modal.style.top = '0';
+            modal.style.left = '0';
+            modal.style.width = '100%';
+            modal.style.height = '100%';
+            modal.style.background = 'rgba(0, 0, 0, 0.5)';
+            modal.style.display = 'flex';
+            modal.style.alignItems = 'center';
+            modal.style.justifyContent = 'center';
+            modal.style.zIndex = '1000';
+            modal.style.padding = '20px';
+            
+            modal.innerHTML = `
+                <div style="background: white; border-radius: 16px; padding: 24px; max-width: 400px; width: 100%; max-height: 80vh; overflow-y: auto;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3 style="font-size: 20px; font-weight: 500; color: #5D4037;">${dateStr}</h3>
+                        <button id="closeModal" style="background: none; border: none; font-size: 24px; color: #8D6E63; cursor: pointer;">&times;</button>
+                    </div>
+                    
+                    ${!isUnlocked ? `
+                    <!-- 锁定提示 -->
+                    <div style="background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%); border-radius: 12px; padding: 16px; margin-bottom: 20px; border: 2px solid #FF9800;">
+                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                            <div style="width: 48px; height: 48px; border-radius: 50%; background: #FF9800; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-lock" style="color: white; font-size: 20px;"></i>
+                            </div>
+                            <div>
+                                <div style="font-weight: 600; color: #E65100; font-size: 16px;">${!isGlobalUnlocked ? '功能锁定' : (isToday ? '已解锁' : '未解锁')}</div>
+                                <div style="font-size: 13px; color: #8D6E63;">${!isGlobalUnlocked ? '完成6个训练解锁照片上传' : (isToday ? '今天可以上传照片' : '只能上传今天的照片')}</div>
+                            </div>
+                        </div>
+                        ${!isGlobalUnlocked ? `
+                        <div style="background: white; border-radius: 8px; padding: 12px;">
+                            <div style="font-size: 13px; color: #5D4037; margin-bottom: 8px;">训练进度</div>
+                            <div style="height: 8px; background: #FFE0B2; border-radius: 4px; overflow: hidden;">
+                                <div style="height: 100%; background: linear-gradient(90deg, #FF9800 0%, #F57C00 100%); width: ${(completedCount / 6 * 100)}%; border-radius: 4px; transition: width 0.5s;"></div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: #8D6E63;">
+                                <span>已完成 ${completedCount}/6</span>
+                                <span>${completedCount >= 6 ? '已解锁！' : '还需 ' + (6 - completedCount) + ' 个'}</span>
+                            </div>
+                        </div>
+                        ` : ''}
+                    </div>
+                    ` : ''}
+                    
+                    <div style="margin-bottom: 20px;">
+                        <div style="font-size: 14px; color: #8D6E63; margin-bottom: 12px;">照片记录</div>
+                        <div id="photoContainer" style="min-height: 150px; border: 2px dashed ${isUnlocked ? '#FFE0B2' : '#E0E0E0'}; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: ${isUnlocked ? '#FFF9F2' : '#F5F5F5'};">
+                            ${hasPhoto ? `<img src="${photoRecords[dateKey]}" style="max-width: 100%; max-height: 200px; border-radius: 8px; object-fit: cover;">` : `<span style="color: ${isUnlocked ? '#8D6E63' : '#9E9E9E'}; font-size: 14px;">${isUnlocked ? '点击上传照片' : (!isGlobalUnlocked ? '🔒 完成6个训练项目解锁' : (isToday ? '🔓 已解锁，可上传照片' : '🔒 未解锁'))}</span>`}
+                        </div>
+                        <input type="file" id="photoInput" accept="image/*" style="display: none;" ${!isUnlocked ? 'disabled' : ''}>
+                    </div>
+                    
+                    <div style="display: flex; gap: 12px;">
+                        <button id="uploadPhotoBtn" style="flex: 1; padding: 12px; background: ${isUnlocked ? '#FF9800' : '#BDBDBD'}; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: ${isUnlocked ? 'pointer' : 'not-allowed'};" ${!isUnlocked ? 'disabled' : ''}>
+                            <i class="fas fa-camera" style="margin-right: 8px;"></i>${isUnlocked ? '上传照片' : (!isGlobalUnlocked ? '未解锁' : '未解锁')}
+                        </button>
+                        ${hasPhoto && isUnlocked ? `<button id="deletePhotoBtn" style="padding: 12px 16px; background: #f5f5f5; color: #666; border: none; border-radius: 8px; font-size: 16px; cursor: pointer;"><i class="fas fa-trash"></i></button>` : ''}
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // 关闭弹窗
+            document.getElementById('closeModal').addEventListener('click', () => {
+                modal.remove();
+            });
+            
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            });
+            
+            // 上传照片
+            const uploadBtn = document.getElementById('uploadPhotoBtn');
+            if (isUnlocked) {
+                uploadBtn.addEventListener('click', () => {
+                    document.getElementById('photoInput').click();
+                });
+            }
+            
+            document.getElementById('photoInput').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        photoRecords[dateKey] = event.target.result;
+                        renderCalendar();
+                        modal.remove();
+                        openDayDetail(year, month, day, dateKey); // 重新打开显示新照片
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // 删除照片
+            const deleteBtn = document.getElementById('deletePhotoBtn');
+            if (deleteBtn) {
+                deleteBtn.addEventListener('click', () => {
+                    delete photoRecords[dateKey];
+                    renderCalendar();
+                    modal.remove();
+                    openDayDetail(year, month, day, dateKey);
+                });
+            }
+        }
+        
+        // 月份切换事件
+        document.getElementById('prevMonth').addEventListener('click', () => {
+            playClickSound();
+            currentCalendarDate.setMonth(currentCalendarDate.getMonth() - 1);
+            renderCalendar();
+        });
+        
+        document.getElementById('nextMonth').addEventListener('click', () => {
+            playClickSound();
+            currentCalendarDate.setMonth(currentCalendarDate.getMonth() + 1);
+            renderCalendar();
+        });
+        
+        // 格式化时间（MM:SS）
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+        
+        // 启动计时器
+        function startTimer() {
+            // 清除现有计时器
+            if (timerInterval) clearInterval(timerInterval);
+            
+            // 启动新计时器
+            timerInterval = setInterval(() => {
+                remainingTime--;
+                trainingTimer.textContent = formatTime(remainingTime);
+                
+                // 最后5秒播放滴答音效
+                if (remainingTime <= 5 && remainingTime > 0) {
+                    playTickSound();
+                }
+                
+                // 训练完成
+                if (remainingTime <= 0) {
+                    playCompleteSound();
+                    
+                    // 标记当前训练为已完成
+                    if (currentTraining) {
+                        console.log('训练完成，类型:', currentTraining);
+                        markTrainingComplete(currentTraining);
+                        console.log('训练完成状态:', trainingCompletion);
+                        console.log('解锁状态:', isPhotoUploadUnlocked());
+                    } else {
+                        console.log('错误: currentTraining为空');
+                    }
+                    
+                    stopTraining();
+                    trainingScreen.style.display = 'none';
+                    complete.style.display = 'flex';
+                }
+            }, 1000);
+        }
+        
+        // 停止训练
+        function stopTraining() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            
+            // 清理眼部休息的背景音乐
+            if (restTrainingCleanup) {
+                restTrainingCleanup();
+                restTrainingCleanup = null;
+            }
+            
+            // 清空训练内容
+            while (trainingContent.children.length > 2) {
+                trainingContent.removeChild(trainingContent.lastChild);
+            }
+            
+            // 显示说明
+            trainingInstruction.style.display = 'block';
+            // 显示开始按钮
+            startTraining.style.display = 'block';
+        }
+        
+        // 更新打卡进度
+        function updateCheckinProgress() {
+            const currentWidth = parseFloat(checkinProgress.style.width) || 33;
+            const newWidth = Math.min(currentWidth + 33, 100);
+            checkinProgress.style.width = `${newWidth}%`;
+            
+            // 更新进度文本
+            const progressText = document.querySelector('.checkin-text');
+            const progress = Math.floor(newWidth / 33);
+            progressText.textContent = `今日进度：${progress}/3 训练`;
+        }
+        
+        // 训练逻辑 - 眼球追踪（多个小球不规则滚动，随机小球变红闪烁）
+        function playTrackingTraining() {
+            // 创建Canvas
+            const canvas = document.createElement('canvas');
+            canvas.style.position = 'absolute';
+            canvas.style.width = '100%';
+            canvas.style.height = '100%';
+            canvas.style.left = '0';
+            canvas.style.top = '0';
+            trainingContent.appendChild(canvas);
+            
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            
+            // 调整Canvas大小
+            function resizeCanvas() {
+                width = canvas.width = trainingContent.offsetWidth;
+                height = canvas.height = trainingContent.offsetHeight;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            // 小球类
+            class Ball {
+                constructor() {
+                    this.x = Math.random() * width;
+                    this.y = Math.random() * height;
+                    this.vx = (Math.random() - 0.5) * 4;
+                    this.vy = (Math.random() - 0.5) * 4;
+                    this.radius = 20 + Math.random() * 15;
+                    this.isRed = false;
+                }
+                
+                update() {
+                    // 不规则运动
+                    this.vx += (Math.random() - 0.5) * 0.3;
+                    this.vy += (Math.random() - 0.5) * 0.3;
+                    
+                    // 限制速度
+                    const maxSpeed = 3;
+                    const speed = Math.sqrt(this.vx * this.vx + this.vy * this.vy);
+                    if (speed > maxSpeed) {
+                        this.vx = (this.vx / speed) * maxSpeed;
+                        this.vy = (this.vy / speed) * maxSpeed;
+                    }
+                    
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    
+                    // 边界反弹
+                    if (this.x < this.radius || this.x > width - this.radius) {
+                        this.vx *= -1;
+                        this.x = Math.max(this.radius, Math.min(width - this.radius, this.x));
+                    }
+                    if (this.y < this.radius || this.y > height - this.radius) {
+                        this.vy *= -1;
+                        this.y = Math.max(this.radius, Math.min(height - this.radius, this.y));
+                    }
+                }
+                
+                draw(ctx) {
+                    // 绘制小球
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = this.isRed ? '#FF0000' : '#4A90D9';
+                    ctx.fill();
+                }
+            }
+            
+            // 创建多个小球
+            const balls = [];
+            const ballCount = 10;
+            for (let i = 0; i < ballCount; i++) {
+                balls.push(new Ball());
+            }
+            
+            // 红色小球闪烁状态
+            let redBallTimer = 0;
+            let redBallVisible = false;
+            let currentRedBall = null;
+            let startTime = Date.now();
+            
+            // 动画循环
+            let animationId;
+            function animate() {
+                if (!timerInterval) return;
+                
+                ctx.fillStyle = '#FFF9F2';
+                ctx.fillRect(0, 0, width, height);
+                
+                // 计算训练进度，闪烁速度先慢到快再慢
+                const elapsed = (Date.now() - startTime) / 1000;
+                const maxTime = 50; // 50秒训练时长
+                const progress = Math.min(elapsed / maxTime, 1);
+                
+                // 闪烁间隔：先从慢到快（前半段），再从快到慢（后半段）
+                let flashInterval;
+                if (progress < 0.5) {
+                    // 前半段：从120帧减少到20帧（变快）
+                    flashInterval = 120 - (progress * 2) * 100;
+                } else {
+                    // 后半段：从20帧增加到120帧（变慢）
+                    flashInterval = 20 + ((progress - 0.5) * 2) * 100;
+                }
+                
+                // 红色小球随机出现和消失
+                redBallTimer++;
+                if (redBallTimer > flashInterval) {
+                    if (redBallVisible) {
+                        // 隐藏红色小球
+                        redBallVisible = false;
+                        if (currentRedBall) {
+                            currentRedBall.isRed = false;
+                        }
+                        currentRedBall = null;
+                    } else {
+                        // 显示红色小球
+                        redBallVisible = true;
+                        currentRedBall = balls[Math.floor(Math.random() * balls.length)];
+                        if (currentRedBall) {
+                            currentRedBall.isRed = true;
+                            // 播放闪烁音效
+                            playFlashSound();
+                        }
+                    }
+                    redBallTimer = 0;
+                }
+                
+                // 更新和绘制所有小球
+                balls.forEach(ball => {
+                    ball.update();
+                    ball.draw(ctx);
+                });
+                
+                animationId = requestAnimationFrame(animate);
+            }
+            
+            // 开始动画
+            animate();
+            
+            // 清理函数
+            return () => {
+                if (animationId) {
+                    cancelAnimationFrame(animationId);
+                }
+                window.removeEventListener('resize', resizeCanvas);
+                if (canvas) {
+                    trainingContent.removeChild(canvas);
+                }
+            };
+        }
+        
+        // 训练逻辑 - 四角追踪（随机出现在四角）
+        function playCornerTraining() {
+            // 创建Canvas
+            const canvas = document.createElement('canvas');
+            canvas.style.position = 'absolute';
+            canvas.style.width = '100%';
+            canvas.style.height = '100%';
+            canvas.style.left = '0';
+            canvas.style.top = '0';
+            trainingContent.appendChild(canvas);
+            
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            
+            // 调整Canvas大小
+            function resizeCanvas() {
+                width = canvas.width = trainingContent.offsetWidth;
+                height = canvas.height = trainingContent.offsetHeight;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            // 定义四个角落的位置（像素坐标）
+            const getCornerPositions = () => [
+                { x: width * 0.1, y: height * 0.1 }, // 左上
+                { x: width * 0.9, y: height * 0.1 }, // 右上
+                { x: width * 0.1, y: height * 0.9 }, // 左下
+                { x: width * 0.9, y: height * 0.9 }  // 右下
+            ];
+            
+            // 小球状态
+            let currentX = width * 0.1;
+            let currentY = height * 0.1;
+            let targetX = width * 0.1;
+            let targetY = height * 0.1;
+            let visible = true;
+            let lastSwitchTime = 0;
+            const stayDuration = 800; // 每个位置停留800毫秒
+            const moveDuration = 400; // 移动动画400毫秒
+            
+            // 小球动画参数
+            let moveProgress = 1;
+            let moveStartX = currentX;
+            let moveStartY = currentY;
+            let isMoving = false;
+            
+            // 随机选择新角落
+            function switchToRandomCorner() {
+                const corners = getCornerPositions();
+                // 确保不选择当前相同的角落
+                let randomIndex;
+                do {
+                    randomIndex = Math.floor(Math.random() * corners.length);
+                } while (corners[randomIndex].x === targetX && corners[randomIndex].y === targetY);
+                
+                moveStartX = currentX;
+                moveStartY = currentY;
+                targetX = corners[randomIndex].x;
+                targetY = corners[randomIndex].y;
+                moveProgress = 0;
+                isMoving = true;
+                visible = true;
+                // 播放音效
+                playMoveSound();
+            }
+            
+            // 缓动函数 - 使用更平滑的easeInOutCubic
+            function easeInOutCubic(t) {
+                return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+            }
+            
+            // 动画循环
+            let animationId;
+            let lastFrameTime = performance.now();
+            
+            function animate(currentTime) {
+                if (!timerInterval) return;
+                
+                // 计算帧间隔，确保动画流畅
+                const deltaTime = currentTime - lastFrameTime;
+                lastFrameTime = currentTime;
+                
+                // 清空画布
+                ctx.fillStyle = '#FFF9F2';
+                ctx.fillRect(0, 0, width, height);
+                
+                // 检查是否需要切换位置
+                if (currentTime - lastSwitchTime >= stayDuration && !isMoving) {
+                    lastSwitchTime = currentTime;
+                    switchToRandomCorner();
+                }
+                
+                // 更新移动进度
+                if (isMoving) {
+                    moveProgress += deltaTime / moveDuration;
+                    if (moveProgress >= 1) {
+                        moveProgress = 1;
+                        isMoving = false;
+                        currentX = targetX;
+                        currentY = targetY;
+                    } else {
+                        // 计算当前位置
+                        const t = easeInOutCubic(moveProgress);
+                        currentX = moveStartX + (targetX - moveStartX) * t;
+                        currentY = moveStartY + (targetY - moveStartY) * t;
+                    }
+                }
+                
+                // 绘制小球
+                if (visible) {
+                    // 主球
+                    ctx.beginPath();
+                    ctx.arc(currentX, currentY, 12, 0, Math.PI * 2);
+                    ctx.fillStyle = '#4A90D9';
+                    ctx.fill();
+                    
+                    // 高光
+                    ctx.beginPath();
+                    ctx.arc(currentX - 3, currentY - 3, 3, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                    ctx.fill();
+                }
+                
+                animationId = requestAnimationFrame(animate);
+            }
+            
+            // 初始化
+            lastSwitchTime = performance.now();
+            lastFrameTime = performance.now();
+            animationId = requestAnimationFrame(animate);
+            
+            // 清理函数
+            return () => {
+                if (animationId) {
+                    cancelAnimationFrame(animationId);
+                }
+                window.removeEventListener('resize', resizeCanvas);
+                if (canvas && canvas.parentNode) {
+                    canvas.parentNode.removeChild(canvas);
+                }
+            };
+        }
+        
+        // 训练逻辑 - 圆形追踪（顺时针5圈，逆时针5圈，重复两次）
+        function playCircleTraining() {
+            console.log('开始圆形追踪训练');
+            console.log('timerInterval:', timerInterval);
+            
+            // 创建目标小球
+            const target = document.createElement('div');
+            target.className = 'training-target';
+            target.textContent = '●';
+            target.style.width = '30px';
+            target.style.height = '30px';
+            trainingContent.appendChild(target);
+            
+            // 计算屏幕尺寸和最大半径
+            const containerWidth = trainingContent.offsetWidth;
+            const containerHeight = trainingContent.offsetHeight;
+            const maxRadius = Math.min(containerWidth, containerHeight) / 2 - 40; // 减去小球半径
+            
+            console.log('容器尺寸:', containerWidth, 'x', containerHeight);
+            console.log('最大半径:', maxRadius);
+            
+            let currentCircle = 1;
+            let currentDirection = 'clockwise'; // 顺时针
+            let angle = 0;
+            const clockwiseCircles = 10; // 顺时针10圈
+            const counterclockwiseCircles = 12; // 逆时针12圈
+            
+            // 移动小球
+            function moveCircle() {
+                if (!timerInterval) {
+                    console.log('timerInterval为null，停止移动');
+                    return;
+                }
+                
+                // 计算小球位置
+                const centerX = containerWidth / 2;
+                const centerY = containerHeight / 2;
+                
+                const x = centerX + maxRadius * Math.cos(angle);
+                const y = centerY + maxRadius * Math.sin(angle);
+                
+                // 设置小球位置
+                target.style.left = `${(x / containerWidth) * 100}%`;
+                target.style.top = `${(y / containerHeight) * 100}%`;
+                target.style.transform = 'translate(-50%, -50%)';
+                
+                // 更新角度
+                if (currentDirection === 'clockwise') {
+                    angle += 0.02; // 顺时针旋转速度
+                } else {
+                    angle -= 0.02; // 逆时针旋转速度
+                }
+                
+                // 检查是否完成一圈
+                if ((currentDirection === 'clockwise' && angle >= Math.PI * 2) || 
+                    (currentDirection === 'counterclockwise' && angle <= -Math.PI * 2)) {
+                    currentCircle++;
+                    console.log('完成一圈，当前圈数:', currentCircle);
+                    
+                    // 播放跳跃音效
+                    playJumpSound();
+                    
+                    if (currentCircle <= clockwiseCircles) {
+                        // 继续顺时针
+                        angle = 0;
+                        console.log('继续顺时针');
+                    } else if (currentCircle <= clockwiseCircles + counterclockwiseCircles) {
+                        // 切换到逆时针
+                        currentDirection = 'counterclockwise';
+                        angle = 0;
+                        console.log('切换到逆时针');
+                    } else {
+                        // 训练结束
+                        console.log('训练结束');
+                        return;
+                    }
+                }
+                
+                // 继续移动
+                requestAnimationFrame(moveCircle);
+            }
+            
+            // 初始化
+            moveCircle();
+        }
+        
+        // 训练逻辑 - 8字追踪（数字8轨迹，速度由慢到快）
+        function playFigure8Training() {
+            console.log('开始8字追踪训练');
+            
+            // 创建目标小球
+            const target = document.createElement('div');
+            target.className = 'training-target';
+            target.textContent = '●';
+            target.style.width = '30px';
+            target.style.height = '30px';
+            trainingContent.appendChild(target);
+            
+            // 计算屏幕尺寸和8字轨迹大小
+            const containerWidth = trainingContent.offsetWidth;
+            const containerHeight = trainingContent.offsetHeight;
+            // 8字轨迹最大化适应屏幕，考虑小球大小和边距
+            const margin = 20; // 减小边距
+            const availableWidth = containerWidth - margin * 2;
+            const availableHeight = containerHeight - margin * 2;
+            // 8字比例：宽度最大化，高度根据宽度计算
+            const figure8Width = availableWidth * 0.98; // 几乎占满整个宽度
+            const figure8Height = Math.min(availableHeight, figure8Width * 1.8); // 高度略小于2倍宽度
+            
+            console.log('容器尺寸:', containerWidth, 'x', containerHeight);
+            console.log('8字尺寸:', figure8Width, 'x', figure8Height);
+            
+            let t = 0; // 参数
+            let speed = 0.01; // 初始速度
+            const maxSpeed = 0.03; // 最大速度
+            const acceleration = (maxSpeed - speed) / (40 * 60); // 加速度（40秒内达到最大速度）
+            
+            // 音效相关变量
+            let lastCrossingPhase = -1;
+            let crossingCount = 0;
+            
+            // 8字交叉点音效 - 轻柔的木鱼声
+            function playFigure8DingSound() {
+                if (!audioContext) return;
+                
+                // 主音 - 木鱼基础音
+                const oscillator1 = audioContext.createOscillator();
+                const gainNode1 = audioContext.createGain();
+                const filterNode1 = audioContext.createBiquadFilter();
+                
+                oscillator1.connect(filterNode1);
+                filterNode1.connect(gainNode1);
+                gainNode1.connect(audioContext.destination);
+                
+                // 使用triangle波形接近木鱼音色
+                oscillator1.type = 'triangle';
+                oscillator1.frequency.setValueAtTime(800, audioContext.currentTime);
+                oscillator1.frequency.exponentialRampToValueAtTime(400, audioContext.currentTime + 0.08);
+                
+                // 带通滤波器塑造木鱼音色
+                filterNode1.type = 'bandpass';
+                filterNode1.frequency.setValueAtTime(600, audioContext.currentTime);
+                filterNode1.Q.setValueAtTime(8, audioContext.currentTime);
+                
+                gainNode1.gain.setValueAtTime(0, audioContext.currentTime);
+                gainNode1.gain.linearRampToValueAtTime(0.06, audioContext.currentTime + 0.005);
+                gainNode1.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.15);
+                
+                oscillator1.start(audioContext.currentTime);
+                oscillator1.stop(audioContext.currentTime + 0.15);
+                
+                // 敲击声 - 高频泛音
+                const oscillator2 = audioContext.createOscillator();
+                const gainNode2 = audioContext.createGain();
+                const filterNode2 = audioContext.createBiquadFilter();
+                
+                oscillator2.connect(filterNode2);
+                filterNode2.connect(gainNode2);
+                gainNode2.connect(audioContext.destination);
+                
+                oscillator2.type = 'sine';
+                oscillator2.frequency.setValueAtTime(1200, audioContext.currentTime);
+                oscillator2.frequency.exponentialRampToValueAtTime(600, audioContext.currentTime + 0.05);
+                
+                filterNode2.type = 'highpass';
+                filterNode2.frequency.setValueAtTime(800, audioContext.currentTime);
+                
+                gainNode2.gain.setValueAtTime(0, audioContext.currentTime);
+                gainNode2.gain.linearRampToValueAtTime(0.02, audioContext.currentTime + 0.002);
+                gainNode2.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.08);
+                
+                oscillator2.start(audioContext.currentTime);
+                oscillator2.stop(audioContext.currentTime + 0.08);
+            }
+            
+            // 移动小球
+            function moveFigure8() {
+                if (!timerInterval) {
+                    console.log('timerInterval为null，停止移动');
+                    return;
+                }
+                
+                // 计算小球位置（数字8轨迹）
+                const centerX = containerWidth / 2;
+                const centerY = containerHeight / 2;
+                
+                // 8字轨迹参数方程（垂直方向，最大化尺寸）
+                const x = centerX + (figure8Width / 2) * Math.sin(t) * Math.cos(t);
+                const y = centerY + (figure8Height / 2) * Math.sin(t);
+                
+                // 设置小球位置
+                target.style.left = `${(x / containerWidth) * 100}%`;
+                target.style.top = `${(y / containerHeight) * 100}%`;
+                target.style.transform = 'translate(-50%, -50%)';
+                
+                // 检测8字交叉点
+                // 8字轨迹中，小球每次经过中心交叉点时，sin(t)会从正变负或从负变正
+                // 使用相位检测：当sin(t)接近0时，且与上一次处于不同象限
+                const currentPhase = Math.floor(t / Math.PI) % 2; // 0或1，表示8字的两个环
+                
+                // 检测是否经过中心点（sin(t)接近0）
+                if (Math.abs(Math.sin(t)) < 0.08) {
+                    // 确保每个环只触发一次
+                    if (currentPhase !== lastCrossingPhase) {
+                        playFigure8DingSound();
+                        lastCrossingPhase = currentPhase;
+                        crossingCount++;
+                    }
+                }
+                
+                // 更新参数和速度
+                t += speed;
+                speed = Math.min(speed + acceleration, maxSpeed); // 速度由慢到快
+                
+                // 继续移动
+                requestAnimationFrame(moveFigure8);
+            }
+            
+            // 初始化
+            moveFigure8();
+        }
+        
+        // 训练逻辑 - 眼部休息
+        function playRestTraining() {
+            console.log('开始眼部休息');
+            
+            // 创建休息提示元素
+            const restPrompt = document.createElement('div');
+            restPrompt.style.position = 'absolute';
+            restPrompt.style.left = '50%';
+            restPrompt.style.top = '50%';
+            restPrompt.style.transform = 'translate(-50%, -50%)';
+            restPrompt.style.textAlign = 'center';
+            restPrompt.style.zIndex = '5';
+            
+            // 添加休息内容
+            restPrompt.innerHTML = `
+                <div style="font-size: 48px; color: #E65100; margin-bottom: 20px;">
+                    <i class="fas fa-eye"></i>
+                </div>
+                <h3 style="font-size: 24px; color: #5D4037; margin-bottom: 16px;">眼部休息</h3>
+                <p style="font-size: 18px; color: #8D6E63; max-width: 400px;">
+                    请闭上眼睛，放松眼部肌肉<br>
+                    或看向远处，让眼睛得到休息
+                </p>
+            `;
+            
+            trainingContent.appendChild(restPrompt);
+            
+            // 轻音乐播放控制
+            let musicGainNode = null;
+            let isPlaying = true;
+            const musicDuration = 50; // 50秒
+            
+            // 多首背景音乐库
+            const musicLibrary = [
+                // 曲目1: 清晨阳光 (C大调)
+                {
+                    name: '清晨阳光',
+                    melody: [
+                        { note: 523.25, time: 0, duration: 2 }, { note: 659.25, time: 2, duration: 2 },
+                        { note: 783.99, time: 4, duration: 3 }, { note: 698.46, time: 7, duration: 2 },
+                        { note: 659.25, time: 9, duration: 2 }, { note: 523.25, time: 11, duration: 3 },
+                        { note: 587.33, time: 14, duration: 2 }, { note: 659.25, time: 16, duration: 2 },
+                        { note: 523.25, time: 18, duration: 3 }, { note: 440.00, time: 21, duration: 2 },
+                        { note: 493.88, time: 23, duration: 2 }, { note: 523.25, time: 25, duration: 4 },
+                        { note: 659.25, time: 29, duration: 2 }, { note: 783.99, time: 31, duration: 2 },
+                        { note: 880.00, time: 33, duration: 3 }, { note: 783.99, time: 36, duration: 2 },
+                        { note: 659.25, time: 38, duration: 2 }, { note: 587.33, time: 40, duration: 3 },
+                        { note: 523.25, time: 43, duration: 2 }, { note: 493.88, time: 45, duration: 2 },
+                        { note: 523.25, time: 47, duration: 3 },
+                    ],
+                    chords: [
+                        { notes: [261.63, 329.63, 392.00], time: 0, duration: 8 },
+                        { notes: [293.66, 349.23, 440.00], time: 8, duration: 8 },
+                        { notes: [261.63, 329.63, 392.00], time: 16, duration: 8 },
+                        { notes: [220.00, 261.63, 329.63], time: 24, duration: 8 },
+                        { notes: [261.63, 329.63, 392.00], time: 32, duration: 8 },
+                        { notes: [293.66, 349.23, 440.00], time: 40, duration: 10 },
+                    ]
+                },
+                // 曲目2: 微风轻拂 (G大调)
+                {
+                    name: '微风轻拂',
+                    melody: [
+                        { note: 392.00, time: 0, duration: 3 }, { note: 493.88, time: 3, duration: 2 },
+                        { note: 587.33, time: 5, duration: 3 }, { note: 523.25, time: 8, duration: 2 },
+                        { note: 493.88, time: 10, duration: 2 }, { note: 392.00, time: 12, duration: 4 },
+                        { note: 440.00, time: 16, duration: 2 }, { note: 493.88, time: 18, duration: 2 },
+                        { note: 392.00, time: 20, duration: 3 }, { note: 349.23, time: 23, duration: 2 },
+                        { note: 392.00, time: 25, duration: 5 }, { note: 493.88, time: 30, duration: 2 },
+                        { note: 587.33, time: 32, duration: 2 }, { note: 659.25, time: 34, duration: 3 },
+                        { note: 587.33, time: 37, duration: 2 }, { note: 493.88, time: 39, duration: 2 },
+                        { note: 440.00, time: 41, duration: 3 }, { note: 392.00, time: 44, duration: 2 },
+                        { note: 349.23, time: 46, duration: 4 },
+                    ],
+                    chords: [
+                        { notes: [196.00, 246.94, 293.66], time: 0, duration: 10 },
+                        { notes: [220.00, 261.63, 329.63], time: 10, duration: 10 },
+                        { notes: [196.00, 246.94, 293.66], time: 20, duration: 10 },
+                        { notes: [174.61, 220.00, 261.63], time: 30, duration: 10 },
+                        { notes: [196.00, 246.94, 293.66], time: 40, duration: 10 },
+                    ]
+                },
+                // 曲目3: 星空静谧 (A小调)
+                {
+                    name: '星空静谧',
+                    melody: [
+                        { note: 440.00, time: 0, duration: 4 }, { note: 523.25, time: 4, duration: 2 },
+                        { note: 659.25, time: 6, duration: 3 }, { note: 587.33, time: 9, duration: 2 },
+                        { note: 523.25, time: 11, duration: 2 }, { note: 440.00, time: 13, duration: 4 },
+                        { note: 493.88, time: 17, duration: 2 }, { note: 523.25, time: 19, duration: 2 },
+                        { note: 440.00, time: 21, duration: 3 }, { note: 392.00, time: 24, duration: 2 },
+                        { note: 440.00, time: 26, duration: 5 }, { note: 523.25, time: 31, duration: 2 },
+                        { note: 659.25, time: 33, duration: 2 }, { note: 783.99, time: 35, duration: 3 },
+                        { note: 659.25, time: 38, duration: 2 }, { note: 587.33, time: 40, duration: 2 },
+                        { note: 523.25, time: 42, duration: 3 }, { note: 493.88, time: 45, duration: 2 },
+                        { note: 440.00, time: 47, duration: 3 },
+                    ],
+                    chords: [
+                        { notes: [220.00, 261.63, 329.63], time: 0, duration: 8 },
+                        { notes: [246.94, 293.66, 349.23], time: 8, duration: 8 },
+                        { notes: [220.00, 261.63, 329.63], time: 16, duration: 8 },
+                        { notes: [196.00, 246.94, 293.66], time: 24, duration: 8 },
+                        { notes: [220.00, 261.63, 329.63], time: 32, duration: 8 },
+                        { notes: [174.61, 220.00, 261.63], time: 40, duration: 10 },
+                    ]
+                },
+                // 曲目4: 溪水潺潺 (F大调)
+                {
+                    name: '溪水潺潺',
+                    melody: [
+                        { note: 349.23, time: 0, duration: 2 }, { note: 440.00, time: 2, duration: 2 },
+                        { note: 523.25, time: 4, duration: 3 }, { note: 493.88, time: 7, duration: 2 },
+                        { note: 440.00, time: 9, duration: 2 }, { note: 349.23, time: 11, duration: 3 },
+                        { note: 392.00, time: 14, duration: 2 }, { note: 440.00, time: 16, duration: 2 },
+                        { note: 349.23, time: 18, duration: 3 }, { note: 293.66, time: 21, duration: 2 },
+                        { note: 349.23, time: 23, duration: 4 }, { note: 440.00, time: 27, duration: 2 },
+                        { note: 523.25, time: 29, duration: 2 }, { note: 587.33, time: 31, duration: 3 },
+                        { note: 523.25, time: 34, duration: 2 }, { note: 440.00, time: 36, duration: 2 },
+                        { note: 392.00, time: 38, duration: 3 }, { note: 349.23, time: 41, duration: 2 },
+                        { note: 329.63, time: 43, duration: 2 }, { note: 349.23, time: 45, duration: 5 },
+                    ],
+                    chords: [
+                        { notes: [174.61, 220.00, 261.63], time: 0, duration: 8 },
+                        { notes: [196.00, 246.94, 293.66], time: 8, duration: 8 },
+                        { notes: [174.61, 220.00, 261.63], time: 16, duration: 8 },
+                        { notes: [146.83, 196.00, 246.94], time: 24, duration: 8 },
+                        { notes: [174.61, 220.00, 261.63], time: 32, duration: 8 },
+                        { notes: [196.00, 246.94, 293.66], time: 40, duration: 10 },
+                    ]
+                },
+                // 曲目5: 云端漫步 (D大调)
+                {
+                    name: '云端漫步',
+                    melody: [
+                        { note: 587.33, time: 0, duration: 2 }, { note: 739.99, time: 2, duration: 2 },
+                        { note: 880.00, time: 4, duration: 3 }, { note: 783.99, time: 7, duration: 2 },
+                        { note: 739.99, time: 9, duration: 2 }, { note: 587.33, time: 11, duration: 3 },
+                        { note: 659.25, time: 14, duration: 2 }, { note: 739.99, time: 16, duration: 2 },
+                        { note: 587.33, time: 18, duration: 3 }, { note: 523.25, time: 21, duration: 2 },
+                        { note: 587.33, time: 23, duration: 4 }, { note: 739.99, time: 27, duration: 2 },
+                        { note: 880.00, time: 29, duration: 2 }, { note: 987.77, time: 31, duration: 3 },
+                        { note: 880.00, time: 34, duration: 2 }, { note: 739.99, time: 36, duration: 2 },
+                        { note: 659.25, time: 38, duration: 3 }, { note: 587.33, time: 41, duration: 2 },
+                        { note: 554.37, time: 43, duration: 2 }, { note: 587.33, time: 45, duration: 5 },
+                    ],
+                    chords: [
+                        { notes: [293.66, 369.99, 440.00], time: 0, duration: 8 },
+                        { notes: [329.63, 392.00, 493.88], time: 8, duration: 8 },
+                        { notes: [293.66, 369.99, 440.00], time: 16, duration: 8 },
+                        { notes: [261.63, 329.63, 392.00], time: 24, duration: 8 },
+                        { notes: [293.66, 369.99, 440.00], time: 32, duration: 8 },
+                        { notes: [246.94, 293.66, 369.99], time: 40, duration: 10 },
+                    ]
+                }
+            ];
+            
+            // 随机选择一首音乐
+            const selectedMusic = musicLibrary[Math.floor(Math.random() * musicLibrary.length)];
+            console.log('播放背景音乐:', selectedMusic.name);
+            
+            // 50秒轻音乐播放器
+            function playLightMusic(music) {
+                if (!audioContext) return;
+                
+                const startTime = audioContext.currentTime;
+                
+                // 主音量控制
+                musicGainNode = audioContext.createGain();
+                musicGainNode.connect(audioContext.destination);
+                musicGainNode.gain.setValueAtTime(0, startTime);
+                musicGainNode.gain.linearRampToValueAtTime(0.08, startTime + 2); // 淡入2秒
+                musicGainNode.gain.setValueAtTime(0.08, startTime + musicDuration - 3);
+                musicGainNode.gain.linearRampToValueAtTime(0, startTime + musicDuration); // 淡出3秒
+                
+                // 播放旋律
+                music.melody.forEach(({ note, time, duration }) => {
+                    if (!isPlaying) return;
+                    
+                    const oscillator = audioContext.createOscillator();
+                    const noteGain = audioContext.createGain();
+                    
+                    oscillator.connect(noteGain);
+                    noteGain.connect(musicGainNode);
+                    
+                    // 使用三角波模拟钢琴音色
+                    oscillator.type = 'triangle';
+                    oscillator.frequency.setValueAtTime(note, startTime + time);
+                    
+                    // 音符包络
+                    noteGain.gain.setValueAtTime(0, startTime + time);
+                    noteGain.gain.linearRampToValueAtTime(0.3, startTime + time + 0.05);
+                    noteGain.gain.exponentialRampToValueAtTime(0.1, startTime + time + duration * 0.7);
+                    noteGain.gain.linearRampToValueAtTime(0, startTime + time + duration);
+                    
+                    oscillator.start(startTime + time);
+                    oscillator.stop(startTime + time + duration);
+                });
+                
+                // 和弦伴奏
+                music.chords.forEach(({ notes, time, duration }) => {
+                    notes.forEach((note, index) => {
+                        if (!isPlaying) return;
+                        
+                        const oscillator = audioContext.createOscillator();
+                        const noteGain = audioContext.createGain();
+                        
+                        oscillator.connect(noteGain);
+                        noteGain.connect(musicGainNode);
+                        
+                        oscillator.type = 'sine';
+                        oscillator.frequency.setValueAtTime(note, startTime + time);
+                        
+                        // 和弦音量更小，作为背景
+                        const volume = 0.15 * (1 - index * 0.1);
+                        noteGain.gain.setValueAtTime(0, startTime + time);
+                        noteGain.gain.linearRampToValueAtTime(volume, startTime + time + 0.5);
+                        noteGain.gain.exponentialRampToValueAtTime(volume * 0.5, startTime + time + duration - 1);
+                        noteGain.gain.linearRampToValueAtTime(0, startTime + time + duration);
+                        
+                        oscillator.start(startTime + time);
+                        oscillator.stop(startTime + time + duration);
+                    });
+                });
+            }
+            
+            // 开始播放轻音乐
+            playLightMusic(selectedMusic);
+            
+            // 保存清理函数
+            restTrainingCleanup = () => {
+                isPlaying = false;
+                if (musicGainNode) {
+                    musicGainNode.gain.cancelScheduledValues(audioContext.currentTime);
+                    musicGainNode.gain.setValueAtTime(musicGainNode.gain.value, audioContext.currentTime);
+                    musicGainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.5);
+                }
+            };
+        }
+        
+        // 训练逻辑 - 远近缩放训练
+        function playZoomTraining() {
+            console.log('开始远近缩放训练');
+            
+            // 创建目标容器
+            const targetContainer = document.createElement('div');
+            targetContainer.style.position = 'relative';
+            targetContainer.style.width = '100%';
+            targetContainer.style.height = '100%';
+            targetContainer.style.background = '#000';
+            targetContainer.style.overflow = 'hidden';
+            trainingContent.appendChild(targetContainer);
+            
+            // 创建Canvas
+            const canvas = document.createElement('canvas');
+            canvas.style.position = 'absolute';
+            canvas.style.width = '100%';
+            canvas.style.height = '100%';
+            canvas.style.left = '0';
+            canvas.style.top = '0';
+            targetContainer.appendChild(canvas);
+            
+            const ctx = canvas.getContext('2d');
+            let width, height, centerX, centerY;
+            
+            // 小球状态
+            let ballX = 0;
+            let ballY = 0;
+            let ballZ = 500;
+            let ballTargetZ = 100;
+            let ballPhase = 'in'; // 'in' 或 'out'
+            let ballTimer = 0;
+            
+            // 调整Canvas大小
+            function resizeCanvas() {
+                width = canvas.width = targetContainer.offsetWidth;
+                height = canvas.height = targetContainer.offsetHeight;
+                centerX = width / 2;
+                centerY = height / 2;
+            }
+            
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            // 3D透视投影 - 增强透视效果
+            function project(x, y, z) {
+                const fov = 300; // 减小FOV增强透视效果
+                const scale = fov / (fov + z);
+                return {
+                    x: centerX + x * scale,
+                    y: centerY + y * scale,
+                    scale: scale
+                };
+            }
+            
+            // 绘制透视网格 - 更真实的透视效果
+            function drawGrid() {
+                const gridSpacing = 60;
+                const gridDepth = 2500;
+                const aspectRatio = 16 / 9;
+                const gridWidth = 12 * aspectRatio;
+                const gridHeight = 12;
+                
+                // 绘制地面网格（XZ平面）- 透视效果
+                ctx.shadowColor = 'cyan';
+                ctx.shadowBlur = 8;
+                
+                // 纵向线（从近到远）
+                for (let x = -gridWidth; x <= gridWidth; x++) {
+                    ctx.beginPath();
+                    let firstPoint = true;
+                    
+                    for (let z = 0; z <= gridDepth; z += 20) {
+                        const p = project(x * gridSpacing, gridHeight * gridSpacing, z);
+                        
+                        if (firstPoint) {
+                            ctx.moveTo(p.x, p.y);
+                            firstPoint = false;
+                        } else {
+                            ctx.lineTo(p.x, p.y);
+                        }
+                    }
+                    
+                    const opacity = Math.abs(x) < 3 ? 0.9 : 0.6;
+                    ctx.strokeStyle = `rgba(0, 255, 255, ${opacity})`;
+                    ctx.lineWidth = Math.abs(x) < 3 ? 2 : 1;
+                    ctx.stroke();
+                }
+                
+                // 横向线（距离衰减）
+                for (let z = 0; z <= gridDepth; z += gridSpacing) {
+                    const p1 = project(-gridWidth * gridSpacing, gridHeight * gridSpacing, z);
+                    const p2 = project(gridWidth * gridSpacing, gridHeight * gridSpacing, z);
+                    
+                    const depth = z / gridDepth;
+                    const opacity = Math.max(0.15, 0.95 - depth * 0.8);
+                    const lineWidth = Math.max(0.5, 2.5 - depth * 2);
+                    
+                    ctx.strokeStyle = `rgba(0, 255, 255, ${opacity})`;
+                    ctx.lineWidth = lineWidth;
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.stroke();
+                }
+                
+                // 绘制天花板网格（XZ平面，y负方向）
+                // 纵向线
+                for (let x = -gridWidth; x <= gridWidth; x++) {
+                    ctx.beginPath();
+                    let firstPoint = true;
+                    
+                    for (let z = 0; z <= gridDepth; z += 20) {
+                        const p = project(x * gridSpacing, -gridHeight * gridSpacing, z);
+                        
+                        if (firstPoint) {
+                            ctx.moveTo(p.x, p.y);
+                            firstPoint = false;
+                        } else {
+                            ctx.lineTo(p.x, p.y);
+                        }
+                    }
+                    
+                    const opacity = Math.abs(x) < 3 ? 0.9 : 0.6;
+                    ctx.strokeStyle = `rgba(0, 255, 255, ${opacity})`;
+                    ctx.lineWidth = Math.abs(x) < 3 ? 2 : 1;
+                    ctx.stroke();
+                }
+                
+                // 横向线
+                for (let z = 0; z <= gridDepth; z += gridSpacing) {
+                    const p1 = project(-gridWidth * gridSpacing, -gridHeight * gridSpacing, z);
+                    const p2 = project(gridWidth * gridSpacing, -gridHeight * gridSpacing, z);
+                    
+                    const depth = z / gridDepth;
+                    const opacity = Math.max(0.15, 0.95 - depth * 0.8);
+                    const lineWidth = Math.max(0.5, 2.5 - depth * 2);
+                    
+                    ctx.strokeStyle = `rgba(0, 255, 255, ${opacity})`;
+                    ctx.lineWidth = lineWidth;
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.stroke();
+                }
+                
+                // 绘制左墙（ZY平面）
+                for (let y = -gridHeight; y <= gridHeight; y++) {
+                    ctx.beginPath();
+                    let firstPoint = true;
+                    
+                    for (let z = 0; z <= gridDepth; z += 20) {
+                        const p = project(-gridWidth * gridSpacing, y * gridSpacing, z);
+                        
+                        if (firstPoint) {
+                            ctx.moveTo(p.x, p.y);
+                            firstPoint = false;
+                        } else {
+                            ctx.lineTo(p.x, p.y);
+                        }
+                    }
+                    
+                    ctx.strokeStyle = 'rgba(0, 255, 255, 0.7)';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                }
+                
+                for (let z = 0; z <= gridDepth; z += gridSpacing) {
+                    const p1 = project(-gridWidth * gridSpacing, -gridHeight * gridSpacing, z);
+                    const p2 = project(-gridWidth * gridSpacing, gridHeight * gridSpacing, z);
+                    
+                    const depth = z / gridDepth;
+                    const opacity = Math.max(0.15, 0.85 - depth * 0.7);
+                    const lineWidth = Math.max(0.5, 2 - depth * 1.5);
+                    
+                    ctx.strokeStyle = `rgba(0, 255, 255, ${opacity})`;
+                    ctx.lineWidth = lineWidth;
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.stroke();
+                }
+                
+                // 绘制右墙（ZY平面）
+                for (let y = -gridHeight; y <= gridHeight; y++) {
+                    ctx.beginPath();
+                    let firstPoint = true;
+                    
+                    for (let z = 0; z <= gridDepth; z += 20) {
+                        const p = project(gridWidth * gridSpacing, y * gridSpacing, z);
+                        
+                        if (firstPoint) {
+                            ctx.moveTo(p.x, p.y);
+                            firstPoint = false;
+                        } else {
+                            ctx.lineTo(p.x, p.y);
+                        }
+                    }
+                    
+                    ctx.strokeStyle = 'rgba(0, 255, 255, 0.7)';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                }
+                
+                for (let z = 0; z <= gridDepth; z += gridSpacing) {
+                    const p1 = project(gridWidth * gridSpacing, -gridHeight * gridSpacing, z);
+                    const p2 = project(gridWidth * gridSpacing, gridHeight * gridSpacing, z);
+                    
+                    const depth = z / gridDepth;
+                    const opacity = Math.max(0.15, 0.85 - depth * 0.7);
+                    const lineWidth = Math.max(0.5, 2 - depth * 1.5);
+                    
+                    ctx.strokeStyle = `rgba(0, 255, 255, ${opacity})`;
+                    ctx.lineWidth = lineWidth;
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.stroke();
+                }
+                
+                ctx.shadowBlur = 0;
+            }
+            
+            // 绘制小球
+            function drawBall() {
+                const p = project(ballX, ballY, ballZ);
+                const radius = 25 * p.scale * (ballPhase === 'in' ? 1.5 : 0.5);
+                
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'cyan';
+                ctx.fill();
+            }
+            
+            // 生成新的随机位置 - 更多地在屏幕中心
+            function newBallPosition() {
+                // 使用高斯分布让小球更多出现在中心
+                const gaussianRandom = () => {
+                    let u = 0, v = 0;
+                    while (u === 0) u = Math.random();
+                    while (v === 0) v = Math.random();
+                    return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+                };
+                
+                // 起始位置随机
+                ballStartX = gaussianRandom() * 80;
+                ballStartY = gaussianRandom() * 40;
+                ballX = ballStartX;
+                ballY = ballStartY;
+                ballZ = Math.random() > 0.5 ? 800 : -100; // 随机起始位置（更远或更近）
+                ballTargetZ = ballZ === 800 ? -100 : 800; // 目标位置相反
+                ballPhase = ballZ === 800 ? 'in' : 'out'; // 从远到近或从近到远
+                ballTimer = 0;
+                
+                // 根据运动方向播放对应音效
+                if (ballPhase === 'in') {
+                    // 从远到近，播放坠落音效（嗖嗖声）
+                    playFallSound();
+                } else {
+                    // 从近到远，播放上升音效（呜呜声）
+                    playRiseSound();
+                }
+            }
+            
+            // 动画循环
+            let animationId;
+            let ballStartX = 0, ballStartY = 0;
+            let lastTime = 0;
+            function animate(currentTime) {
+                if (!timerInterval) return;
+                
+                // 计算时间差，实现更平滑的动画
+                const deltaTime = lastTime ? (currentTime - lastTime) / 1000 : 0.016;
+                lastTime = currentTime;
+                
+                ctx.fillStyle = '#000';
+                ctx.fillRect(0, 0, width, height);
+                
+                drawGrid();
+                
+                // 更新小球 - 使用时间差实现帧率无关的动画
+                ballTimer += deltaTime * 1000;
+                const duration = 3500; // 增加到3.5秒，让动画更慢更丝滑
+                const t = Math.min(ballTimer / duration, 1);
+                
+                // 使用更平滑的缓动函数（ease-in-out cubic）
+                const easeT = t < 0.5 
+                    ? 4 * t * t * t 
+                    : 1 - Math.pow(-2 * t + 2, 3) / 2;
+                
+                if (ballPhase === 'in') {
+                    // 从远到近（从小到大），移动到屏幕中心
+                    ballZ = 800 - easeT * 900; // 从800到-100
+                    // 位置逐渐移动到中心
+                    ballX = ballStartX * (1 - easeT);
+                    ballY = ballStartY * (1 - easeT);
+                    if (t >= 1) {
+                        newBallPosition();
+                    }
+                } else {
+                    // 从近到远（从大到小），从屏幕中心开始
+                    ballZ = -100 + easeT * 900; // 从-100到800
+                    // 位置从中心移动到随机位置
+                    ballX = ballStartX * easeT;
+                    ballY = ballStartY * easeT;
+                    if (t >= 1) {
+                        newBallPosition();
+                    }
+                }
+                
+                drawBall();
+                
+                animationId = requestAnimationFrame(animate);
+            }
+            
+            // 初始化
+            newBallPosition();
+            animate();
+            
+            // 清理函数
+            return () => {
+                if (animationId) {
+                    cancelAnimationFrame(animationId);
+                }
+                window.removeEventListener('resize', resizeCanvas);
+                if (targetContainer) {
+                    trainingContent.removeChild(targetContainer);
+                }
+            };
+        }
+    </script>
+</body>
+</html>
